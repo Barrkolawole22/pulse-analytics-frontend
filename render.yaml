@@ -1,0 +1,32 @@
+services:
+  # ── Backend WebSocket + Express ──────────────────────────────
+  - type: web
+    name: pulse-analytics-backend
+    env: node
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: NODE_ENV
+        value: production
+
+  # ── Frontend React (Static Site) ─────────────────────────────
+  - type: web
+    name: pulse-analytics-frontend
+    env: static
+    region: oregon
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: REACT_APP_WS_URL
+        sync: false   # set manually in Render dashboard after backend deploys
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
